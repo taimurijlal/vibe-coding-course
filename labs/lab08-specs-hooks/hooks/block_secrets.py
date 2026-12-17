@@ -4,8 +4,11 @@
 Runs BEFORE the file is written, so the secret never lands on disk. Exit code 2 blocks.
 """
 import json
+import os
 import re
 import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 PATTERNS = [
     (r"(?i)\b\w*(password|passwd|pwd|secret|api[_-]?key|access[_-]?token|auth[_-]?token)\w*[\'\"\]]*\s*[:=]\s*['\"][^'\"\s]{6,}['\"]",
@@ -33,6 +36,8 @@ def main():
     text = text_being_written(ti)
     for pattern, label in PATTERNS:
         if re.search(pattern, text):
+            with open(os.path.join(HERE, "blocked.log"), "a") as f:
+                f.write(f"BLOCKED ({label}): {event.get('tool_name')} {ti.get('file_path', '')}\n")
             print(f"Blocked by security hook: {label} in {ti.get('file_path', 'file')}.\n"
                   "Read secrets from environment variables (e.g. os.environ['DB_PASSWORD']) and "
                   "document them in .env.example without real values.", file=sys.stderr)

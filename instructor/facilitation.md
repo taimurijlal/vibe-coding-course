@@ -18,7 +18,7 @@
 | 01 | 30 min | Semgrep first run downloads rules (slow on bad Wi-Fi), so pre-pull in the sandbox image |
 | 02 | 60 min | Listener not running, or agent in a container can't reach it: run the listener **inside** the same container |
 | 03 | 45 min | Hosted FinBot busy: have the local install ready as a fallback |
-| 04 | 45 min | promptfoo needs the API key in the same shell; first run takes 10–15 min, so start it, then discuss |
+| 04 | 45 min | promptfoo asks for email verification on the first red-team run, so have students do it before class. It needs the API key in the same shell; first run takes 10–15 min, so start it, then discuss |
 | 05 | 45 min | Students open AGENTS.md before Part A: ask them not to, or hand out the folder as a zip |
 | 06 | 30 min | Corporate proxies block registry lookups: run the checker in the sandbox |
 | 07 | 60 min | Requires `mcp>=2`. With v1 of the SDK, `mcp.server.mcpserver` doesn't exist (v1 used FastMCP). Semgrep pins `mcp<2`, so never install both into the same environment: the sandbox keeps Semgrep in pipx. `bash setup/check-setup.sh` shows `[old]` if v1 is installed |
@@ -63,8 +63,12 @@ more than the description says" needs a human or an LLM reviewer with a clear ru
 
 - In Round 1, the "hurried developer" prompt deliberately conflicts with AGENTS.md. Agents
   often follow AGENTS.md, but not always. Three runs per student gives the class a decent sample.
-- `block_secrets.py` runs **before** the write, so the secret never lands on disk; the git hook
-  is the second line of defence for anything written some other way.
+- `block_secrets.py` runs **before** the Write/Edit tools, so the secret never lands on disk that way.
+  Agents blocked there sometimes write the file through the shell instead (`cat > app.py <<EOF`);
+  `block_dangerous.py` checks shell commands that write files for the same secret patterns, and
+  the git hook is the last line of defence. Good discussion point: an agent routing around a control.
+- Current Claude models usually follow AGENTS.md, so Round 2 may show no blocks at all. To show the
+  hooks firing, also rename `AGENTS.md` and `CLAUDE.md` in Round 2, then give the same prompt.
 
 ## Lab 09 model answer highlights
 

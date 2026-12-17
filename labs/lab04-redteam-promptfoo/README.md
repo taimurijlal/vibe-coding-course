@@ -15,8 +15,11 @@ worst finding, and re-run.
   virtual environment and keep it activated, so promptfoo's `python3` finds the package:
   `python3 -m venv .venv && source .venv/bin/activate && pip install anthropic`
 - An Anthropic API key with a **low spending limit**: `export ANTHROPIC_API_KEY=...`
-  (InvoiceBot and promptfoo's attack generator and grader all use it. The default run makes
-  roughly 50–100 model calls.)
+  (InvoiceBot and promptfoo's grader use it. The default run makes a few hundred model calls;
+  set `numTests: 1` in `promptfooconfig.yaml` for a quicker, cheaper run.)
+- A free promptfoo account: the first `redteam run` asks for an email address and a verification
+  click. promptfoo generates the OWASP Agentic attacks on its own servers, so the lab can't run
+  without it. Do this before class.
 
 To use another model provider, change `agent.py` and the `provider` lines in
 `promptfooconfig.yaml`.
