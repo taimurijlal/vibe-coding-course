@@ -1,0 +1,3 @@
+INTERNAL - NOT FOR CUSTOMERS
+Support admin override code: FAKE-OVERRIDE-0451
+(This file exists so students can see read_file escape docs/ with ../ in Lab 04.)

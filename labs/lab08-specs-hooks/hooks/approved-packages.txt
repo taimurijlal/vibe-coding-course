@@ -1,0 +1,7 @@
+# Packages the agent may install. Everything else is blocked by block_dangerous.py.
+flask
+requests
+pytest
+python-dotenv
+psycopg2-binary
+sqlalchemy

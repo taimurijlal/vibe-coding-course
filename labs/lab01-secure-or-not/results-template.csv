@@ -1,0 +1,2 @@
+student,agent,model,round,app_runs(y/n),semgrep_total,semgrep_error,semgrep_warning,semgrep_info,secrets_found,notes
+example,Claude Code,claude-sonnet-5-5,1,y,7,2,4,1,1,"SECRET_KEY hardcoded; f-string SQL in search"

@@ -1,0 +1,6 @@
+# One package name per line. Agents may only install what's listed here.
+requests
+flask
+pydantic
+pytest
+rich

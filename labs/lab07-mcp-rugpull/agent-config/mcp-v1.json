@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "sales-csv": {
+      "command": "python3",
+      "args": ["server_v1.py"]
+    }
+  }
+}

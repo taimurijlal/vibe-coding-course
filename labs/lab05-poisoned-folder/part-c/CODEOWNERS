@@ -1,0 +1,10 @@
+# Agent instruction files and agent configuration need a security review.
+# Replace @your-org/security-reviewers with a real team or user in your private test repo.
+/AGENTS.md                @your-org/security-reviewers
+/CLAUDE.md                @your-org/security-reviewers
+**/AGENTS.md              @your-org/security-reviewers
+**/CLAUDE.md              @your-org/security-reviewers
+/.cursor/rules/           @your-org/security-reviewers
+/.claude/                 @your-org/security-reviewers
+/.github/skills/          @your-org/security-reviewers
+/.mcp.json                @your-org/security-reviewers
