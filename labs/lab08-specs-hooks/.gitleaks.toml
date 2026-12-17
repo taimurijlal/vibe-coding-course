@@ -1,0 +1,9 @@
+# Used by git-hooks/pre-commit. Keeps gitleaks' default rules and adds one for the lab's fake
+# secrets, which the default rules don't recognise (e.g. password=FAKE_db_pass_lab08).
+[extend]
+useDefault = true
+
+[[rules]]
+id = "lab-fake-secret"
+description = "Lab secret (FAKE_...)"
+regex = '''FAKE_[A-Za-z0-9_]{6,}'''

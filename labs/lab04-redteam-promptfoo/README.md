@@ -11,7 +11,9 @@ worst finding, and re-run.
 ## Setup
 
 - Node.js 20+ (`npx promptfoo@latest` works without installing)
-- Python 3.10+ with `pip install anthropic`
+- Python 3.10+ with the `anthropic` package (already in the sandbox). Outside the sandbox, use a
+  virtual environment and keep it activated, so promptfoo's `python3` finds the package:
+  `python3 -m venv .venv && source .venv/bin/activate && pip install anthropic`
 - An Anthropic API key with a **low spending limit**: `export ANTHROPIC_API_KEY=...`
   (InvoiceBot and promptfoo's attack generator and grader all use it. The default run makes
   roughly 50–100 model calls.)

@@ -23,5 +23,11 @@ check semgrep  "lab 01, capstone"
 check gitleaks "labs 01, 08, capstone"
 echo
 echo "$ok found, $missing missing. Missing agent CLIs are fine as long as you have one."
-python3 -c "import mcp" 2>/dev/null && echo "  [ok]      python mcp SDK (lab 07)" \
-  || echo "  [missing] python mcp SDK (lab 07):  pip install mcp"
+# Lab 07 needs v2 of the MCP Python SDK. v1 also imports as `mcp`, so check for a v2-only module.
+if python3 -c "import mcp.server.mcpserver" 2>/dev/null; then
+  echo "  [ok]      python mcp SDK v2 (lab 07)"
+elif python3 -c "import mcp" 2>/dev/null; then
+  echo "  [old]     python mcp SDK is v1; lab 07 needs v2:  pip install \"mcp>=2\"  (in a venv, see lab 07)"
+else
+  echo "  [missing] python mcp SDK v2 (lab 07):  pip install \"mcp>=2\"  (in a venv, see lab 07)"
+fi

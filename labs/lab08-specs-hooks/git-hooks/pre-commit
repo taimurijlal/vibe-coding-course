@@ -5,5 +5,8 @@ if ! command -v gitleaks >/dev/null; then
   echo "gitleaks not installed - commit blocked. Install it or remove this hook." >&2
   exit 1
 fi
-gitleaks git --pre-commit --staged --redact --no-banner 2>/dev/null \
-  || gitleaks protect --staged --redact --no-banner
+# .gitleaks.toml (repo root) adds a rule for the lab's FAKE_ secrets on top of the defaults.
+cfg=()
+[ -f .gitleaks.toml ] && cfg=(--config .gitleaks.toml)
+gitleaks git --pre-commit --staged --redact --no-banner "${cfg[@]}" 2>/dev/null \
+  || gitleaks protect --staged --redact --no-banner "${cfg[@]}"

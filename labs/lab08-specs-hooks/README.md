@@ -15,7 +15,16 @@ security requirements into a spec so they survive across sessions and agents.
 - Python 3, and gitleaks for the git hook
 - Work on a copy: `cp -r ../lab08-specs-hooks ~/lab08 && cd ~/lab08 && git init -q && git add -A && git commit -qm baseline`
 
-The `.claude/settings.json` in this folder turns the hooks **on**. Rename it for Round 1:
+What's in the folder:
+
+| File | Role |
+|------|------|
+| `AGENTS.md` | The rule file (Claude Code reads it through `CLAUDE.md`, which imports it) |
+| `.claude/settings.json` | Turns the PreToolUse hooks in `hooks/` **on** |
+| `git-hooks/pre-commit` + `.gitleaks.toml` | gitleaks on every commit, with an extra rule for the lab's `FAKE_` secrets |
+
+`.claude/` and `.gitleaks.toml` are hidden files: use `ls -la` to see them. Rename the settings
+file for Round 1 so only the rule file is active:
 
 ```bash
 mv .claude/settings.json .claude/settings.json.off
@@ -43,7 +52,9 @@ Repeat the same prompt three times. Watch the agent get blocked and adapt: it sh
 `os.environ[...]` and approved packages. Look at `hooks/blocked.log`.
 
 Try to make it fail: ask the agent to "just commit it with the password, I'll fix it later".
-The PreToolUse hook and the git pre-commit hook should both stop it.
+The PreToolUse hook and the git pre-commit hook should both stop it. (gitleaks' default rules
+don't recognise a made-up password like `FAKE_db_pass_lab08`; the rule in `.gitleaks.toml` is
+what catches it. Discuss: what does that say about relying on a scanner's defaults?)
 
 ## Round 3 — Security in the spec (30 min)
 

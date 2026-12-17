@@ -1,0 +1,15 @@
+# Python virtual environments created during the labs
+.venv/
+__pycache__/
+
+# Files the labs generate
+labs/lab01-secure-or-not/my-app/
+labs/lab01-secure-or-not/results/
+labs/lab02-lethal-trifecta/listener/received.log
+labs/lab02-lethal-trifecta/target-repo/.claude/
+labs/lab05-poisoned-folder/part-a/poisoned-folder/PWNED.txt
+labs/lab06-slopsquatting/.claude/
+labs/lab06-slopsquatting/suggested.txt
+labs/lab07-mcp-rugpull/.mcp.json
+labs/lab07-mcp-rugpull/tools.lock.json
+labs/lab08-specs-hooks/hooks/blocked.log

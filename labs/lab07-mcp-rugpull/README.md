@@ -11,10 +11,17 @@ whose *output* carries the injection, like the 2026 fake-Sentry-error attack.
 
 ## Setup
 
+In the sandbox, the SDK is already installed. Outside it, use a virtual environment (most
+systems refuse a plain `pip install`, and some other tools, such as Semgrep, pin the old v1 SDK):
+
 ```bash
+python3 -m venv .venv && source .venv/bin/activate
 pip install "mcp>=2"            # Python MCP SDK v2 (written for the 2026-07-28 spec)
+python3 -c "import mcp.server.mcpserver" && echo "MCP SDK v2 ready"
 npx @modelcontextprotocol/inspector --help    # MCP Inspector (Node.js 20+)
 ```
+
+Keep the venv activated when you start your agent, so `python3` in `.mcp.json` finds the SDK.
 
 Files:
 

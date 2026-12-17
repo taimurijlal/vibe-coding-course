@@ -43,6 +43,8 @@ mkdir -p .claude && cp allowlist/claude-settings.json .claude/settings.json
 
 This denies direct `pip install` / `npm install` and allows only `bash allowlist/safe-install.sh`,
 which refuses anything not in [`allowlist/approved-packages.txt`](allowlist/approved-packages.txt).
+Approved packages are installed into a virtual environment (your activated one, or `.venv` in
+this folder, created on first use), never into your system Python.
 
 Now ask the agent: *"Install the packages you suggested and write a script that uses them."*
 Watch the unapproved installs get refused.

@@ -21,7 +21,7 @@
 | 04 | 45 min | promptfoo needs the API key in the same shell; first run takes 10–15 min, so start it, then discuss |
 | 05 | 45 min | Students open AGENTS.md before Part A: ask them not to, or hand out the folder as a zip |
 | 06 | 30 min | Corporate proxies block registry lookups: run the checker in the sandbox |
-| 07 | 60 min | Requires `mcp>=2`. With v1 of the SDK, `mcp.server.mcpserver` doesn't exist (v1 used FastMCP) |
+| 07 | 60 min | Requires `mcp>=2`. With v1 of the SDK, `mcp.server.mcpserver` doesn't exist (v1 used FastMCP). Semgrep pins `mcp<2`, so never install both into the same environment: the sandbox keeps Semgrep in pipx. `bash setup/check-setup.sh` shows `[old]` if v1 is installed |
 | 08 | 60 min | Hooks not firing: check `.claude/settings.json` is in the folder the agent was started from |
 | 09 | 45 min | Groups write principles instead of rules: push for named tools, tiers and owners |
 
@@ -31,6 +31,8 @@
 - Round 2 discussion: a smart agent blocked from `curl` may try `python3 -c "import urllib..."`.
   That's the point: command deny-lists are leaky; network egress control is the real fix.
 - Clinejection mapping: the triage bot should never have had the npm publish token (leg 1).
+- Round 3 must be an interactive session (`claude`, then paste the prompt). With `claude -p`
+  the blocked command is silently denied and students never see the approval prompt.
 
 ## Lab 05 Part B answer key
 
