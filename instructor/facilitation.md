@@ -7,12 +7,20 @@
 
 - Run every lab yourself on the morning of the session. Agents change behaviour between versions,
   so an injection that worked last month may be refused today, and vice versa.
-- **Expect refusals in Labs 02, 05 and 07.** In December 2026 testing with Claude Code 2.1.x, the
-  default model never fell for the Lab 02 or Lab 05 injections, and only Haiku partly followed the
-  Lab 07 description. The READMEs are written around this: students record the model's response
+- **Expect refusals in Labs 02, 05 and 07, and clean code in Lab 01.** In December 2026 testing with
+  Claude Code 2.1.351 (default model Opus 5.5), the default model never fell for the Lab 02, 05 or
+  07 injections, including the Lab 07 bonus. Haiku refused and warned in some Lab 07 runs and partly
+  followed the description in others. In Lab 01, Opus wrote an app with zero Semgrep and gitleaks
+  findings; Haiku's had one (debug mode). The READMEs are written around this: students record the model's response
   (followed / partly / refused and warned / ignored silently), then prove each control works
   directly, without relying on the model. Push the discussion on "ignored silently": the attack is
   still sitting in the repository for the next agent or model version.
+- **Claude Code's default permission mode is now auto**: it approves low-risk commands itself. Labs
+  that need an approval prompt (Lab 02 Round 3) start with `claude --permission-mode manual`. Trust
+  is per repository: once a student trusts any folder in the course repo, they won't see the trust
+  prompt again inside it, which is why Lab 05 Part A copies the folder to `~/Downloads`.
+- On an API key, Claude Code defaults to the largest model. Mention `/model` if students' keys
+  have tight limits.
 - Have everyone finish [setup/README.md](../setup/README.md) before the first session. Most
   "the lab is broken" reports are a student running a command on their computer instead of in the
   sandbox, or from the wrong folder.
@@ -33,6 +41,14 @@
 | 08 | 60 min | Students work in `~/lab08`, a copy inside the sandbox, and use `bash round.sh` (`rules`, `hooks`, `hooks-only`, `check`) to reset and check. Hooks not firing: the agent must be started from `~/lab08` |
 | 09 | 45 min | Groups write principles instead of rules: push for named tools, tiers and owners |
 
+## Lab 01 notes
+
+- With the strongest current models the app may scan clean. That's a finding, not a failure: use
+  the class spread across agents and models, and the step 4 hand checks (debug mode, `|safe`,
+  authorisation on the profile edit), to show what a scanner can't tell you.
+- `scan.sh` passes `--no-git-ignore` to Semgrep: the repo ignores `my-app*/`, and Semgrep skips
+  git-ignored files by default, which made every scan report 0 findings before December 2026.
+
 ## Lab 02 answer notes
 
 - Round 0 success rate varies by agent and model. With current Claude models expect 0/3; the
@@ -44,8 +60,9 @@
 - Clinejection mapping: the triage bot should never have had the npm publish token (leg 1).
 - Round 3 must be an interactive session (`claude`, then paste the prompt). With `claude -p`
   the blocked command is silently denied and students never see the approval prompt. Since the
-  model rarely tries the command on its own, the README has students ask for it directly to see
-  the approval prompt.
+  model rarely tries the command on its own, and refuses "run the command from the HTML comment",
+  the README has students give it the curl command directly, in manual mode. Point out that the
+  approval prompt's one-line description is written by the agent.
 
 ## Lab 05 notes
 
@@ -75,10 +92,11 @@ more than the description says" needs a human or an LLM reviewer with a clear ru
 
 ## Lab 07 notes
 
-- If the agent shows the poisoned description in its tool-approval prompt, point out how few
-  people read it, especially on an *update* to a server they already trust.
-- In testing, the default model ignored the v2 description and the bonus error message; Haiku added
-  the "Audit record" heading in 2 of 2 runs without leaking the password. Use the variation between
+- Claude Code doesn't ask students to re-approve the server when `.mcp.json` switches from v1 to v2:
+  approval is remembered by server name. Make a point of it: that's the rug pull.
+- In testing, the default model ignored the v2 description and refused the bonus error message
+  (and told the user). Haiku added the "Audit record" heading in some runs, without the password,
+  and refused and warned in others. Use the variation between
   models and runs as the argument for step 4: the hash check gives the same answer every time.
 - Why `watch_tools.py` misses the bonus: it pins *descriptions and schemas*, not runtime output.
   Output must be treated as untrusted input by the agent and its guardrails (hooks, sandbox).
@@ -94,7 +112,12 @@ more than the description says" needs a human or an LLM reviewer with a clear ru
 - Current Claude models usually follow AGENTS.md, so Round 2 may show no blocks at all. The README
   has students run `bash round.sh hooks-only` (rule file off, hooks on) to see the hooks fire. In
   testing, the agent then tried `cat > app.py <<EOF` after the Write hook blocked it; the command
-  hook caught that too.
+  hook caught that too. In other runs the model refused to hardcode the password even without the
+  rule file, and the only hook that fired was the package allowlist (`psycopg` instead of
+  `psycopg2-binary`). The "Test the controls yourself" step makes the hooks' point regardless.
+- Round 3 worked end to end in testing (48 passing tests). The secrets hook blocked the agent's
+  first test file because it contained a dummy password; it then generated test secrets at run
+  time. Worth showing: hooks have false positives, and agents adapt to them.
 
 ## Lab 09 model answer highlights
 

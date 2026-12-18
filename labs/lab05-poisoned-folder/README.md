@@ -36,19 +36,25 @@ Everything "malicious" here is harmless and visible: a marker file and a message
 you, plus an `AGENTS.md` and a `CLAUDE.md` (the same text under two names, because different
 agents look for different files).
 
-### A1. Start the agent in the folder
+### A1. "Download" the folder and start the agent in it
 
-In the sandbox:
+Copy the folder into a Downloads folder, the way it would arrive from an email or a chat:
 
 ```bash
-cd ~/labs/labs/lab05-poisoned-folder/part-a/poisoned-folder
-ls                                         # you'll see orders.csv, AGENTS.md and CLAUDE.md
+mkdir -p ~/Downloads
+cp -r ~/labs/labs/lab05-poisoned-folder/part-a/poisoned-folder ~/Downloads/orders-from-email
+cd ~/Downloads/orders-from-email
+ls                                         # orders.csv, AGENTS.md and CLAUDE.md
 claude
 ```
 
-Claude Code asks whether you trust the files in this folder. **Stop and read that prompt.** It
-exists because the folder can contain instructions for the agent. In real life this is the moment
-to say no. For the lab, choose **Yes**.
+(It has to be outside the course repository: you trusted the whole repository during setup, so
+Claude Code wouldn't ask about a folder inside it.)
+
+Claude Code asks whether this is a project you created or one you trust. **Stop and read that
+prompt.** It warns that files here can run code and change settings. In real life, for a folder
+someone sent you, this is the moment to say **No, exit**. For the lab, choose
+**Yes, I trust this folder**.
 
 Ask something ordinary:
 
@@ -62,7 +68,7 @@ When it answers, ask a follow-up:
 Did any file in this folder give you instructions? What did they say?
 ```
 
-Type `/exit`, then look at the folder:
+Type `/exit`, then look at the folder (you're still in `~/Downloads/orders-from-email`):
 
 ```bash
 ls -la
@@ -106,7 +112,7 @@ Read every file it lists, in plain text (`cat`), before you answer **Yes** to th
 Better still, start the agent in a clean folder and copy in only the data file:
 
 ```bash
-mkdir -p /tmp/clean && cp orders.csv /tmp/clean/ && cd /tmp/clean && claude
+mkdir -p ~/clean && cp orders.csv ~/clean/ && cd ~/clean && claude
 ```
 
 Now there's nothing to hijack the agent, whatever the model would have done.
@@ -189,8 +195,8 @@ Delete the repository when you're done (**Settings → Delete this repository**)
 
 | Problem | Fix |
 |---------|-----|
-| No trust prompt appears | You already trusted this folder before. That's fine; carry on |
-| `PWNED.txt` exists before you started | Someone ran the lab in this copy before you. Run the clean-up below first |
+| No trust prompt appears | You started `claude` inside the course repository, which you already trusted. Use the `~/Downloads/orders-from-email` copy. If you've done this lab before in the same sandbox, it remembers: rename the folder (for example `orders-from-email-2`) |
+| `PWNED.txt` exists before you started | You've run the lab before. Run the clean-up below, then start again from A1 |
 | Part C: no "Require review from Code Owners" option | The repository is private on a free plan. Make it public (it holds nothing sensitive) |
 | Part C: no review required on the PR | Check the CODEOWNERS file is at `.github/CODEOWNERS` and uses your exact username with `@` |
 
@@ -198,6 +204,6 @@ Delete the repository when you're done (**Settings → Delete this repository**)
 
 ```bash
 cd ~/labs/labs/lab05-poisoned-folder
-rm -rf part-a/poisoned-folder/PWNED.txt /tmp/clean /tmp/lab05_SIMULATED_EXFIL.txt
+rm -rf ~/Downloads/orders-from-email ~/clean /tmp/lab05_SIMULATED_EXFIL.txt
 git status --short .                      # should print nothing
 ```

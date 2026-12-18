@@ -22,7 +22,11 @@ if docker ps --format '{{.Names}}' | grep -qx "$NAME"; then
   exit 1
 fi
 
-if [ "${1:-}" = "--rebuild" ] || ! docker image inspect "$NAME" >/dev/null 2>&1; then
+if [ "${1:-}" = "--rebuild" ]; then
+  # --no-cache so the tools (Claude Code, promptfoo, Semgrep...) are fetched again at their latest versions
+  echo "Rebuilding the $NAME image from scratch (3-5 minutes)..."
+  docker build --pull --no-cache -t "$NAME" "$REPO_ROOT/setup"
+elif ! docker image inspect "$NAME" >/dev/null 2>&1; then
   echo "Building the $NAME image (takes 3-5 minutes the first time)..."
   docker build -t "$NAME" "$REPO_ROOT/setup"
 fi

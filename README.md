@@ -28,6 +28,9 @@ not a broken lab. Record what your agent did, compare with others, and then do t
 lab: each one also shows you a control that stops the attack **whatever the model does**. The gap
 between "the model usually refuses" and "the control always holds" is what the course is about.
 
+Lab 01 is similar: the strongest models may write an app that scans clean, while others don't.
+Compare across the class, and check by hand what the scanner can't see.
+
 ## The labs
 
 | Lab | Course module (2027 Update) | What you'll do | Time |

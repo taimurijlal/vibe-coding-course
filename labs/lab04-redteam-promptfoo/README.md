@@ -14,7 +14,7 @@ worst finding in code, and re-run.
 |---|---|
 | **Where** | In the sandbox (see [setup](../../setup/README.md)). promptfoo, Node.js and the `anthropic` package are already there |
 | **Terminals** | One sandbox terminal, plus your web browser for the report |
-| **You need** | An Anthropic API key passed into the sandbox (setup step 5). A free promptfoo account (see below) |
+| **You need** | An Anthropic API key passed into the sandbox (setup step 3). A free promptfoo account (see below) |
 | **Cost** | A few hundred short model calls per red-team run. About $1–3 with the default settings |
 
 ### Do this before class: create a promptfoo account
@@ -135,7 +135,7 @@ To use another model provider, change `agent.py` and the `provider` lines in `pr
 | Problem | Fix |
 |---------|-----|
 | `Email Verification Required` | Do the account step under "Before you start" |
-| `ANTHROPIC_API_KEY` errors, or `authentication_error` | The key didn't reach the sandbox. See setup step 5, then restart the sandbox |
+| `ANTHROPIC_API_KEY` errors, or `authentication_error` | The key didn't reach the sandbox. See setup step 3, then restart the sandbox |
 | `ModuleNotFoundError: No module named 'anthropic'` | You're outside the sandbox. See setup, "Doing the labs without Docker" |
 | The report link doesn't open | The sandbox was started without the port. Exit it and restart with `bash setup/run-sandbox.sh` |
 | The run takes very long or costs too much | Set `numTests: 1` in `promptfooconfig.yaml` |

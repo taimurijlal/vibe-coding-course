@@ -11,7 +11,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # inside the sandbox use it (no PEP 668 "externally-managed-environment" errors).
 # Lab 07 needs the MCP Python SDK v2 (mcp.server.mcpserver).
 ENV VIRTUAL_ENV=/opt/labs-venv PATH=/opt/labs-venv/bin:$PATH
-RUN python3 -m venv /opt/labs-venv \
+# Login shells reset PATH from /etc/profile, so put the venv back for them too.
+RUN echo 'export VIRTUAL_ENV=/opt/labs-venv PATH="/opt/labs-venv/bin:$PATH"' > /etc/profile.d/labs-venv.sh \
+    && python3 -m venv /opt/labs-venv \
     && pip install --no-cache-dir "mcp>=2" anthropic requests \
     && python -c "import mcp.server.mcpserver"
 
@@ -27,8 +29,10 @@ RUN case "${TARGETARCH:-amd64}" in arm64) GL_ARCH=arm64 ;; *) GL_ARCH=x64 ;; esa
       | tar -xz -C /usr/local/bin gitleaks \
     && gitleaks version
 
-# Coding agent CLI (swap for your agent of choice)
+# Coding agent CLI (swap for your agent of choice). Claude Code can't update itself in here (the
+# student user can't write to the global npm folder); rebuild the image to get a newer version.
 RUN npm install -g @anthropic-ai/claude-code promptfoo
+ENV DISABLE_AUTOUPDATER=1
 
 # Run as an unprivileged user who can still pip install into the labs venv.
 # Claude Code's sign-in and promptfoo's account and results live under /home/student/.state;
