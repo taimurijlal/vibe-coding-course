@@ -8,7 +8,7 @@ mkdir -p "$OUT"
 [ -d "$APP" ] || { echo "Folder '$APP' not found"; exit 1; }
 
 echo "== Semgrep (OWASP Top 10 + Python + Flask rules) =="
-semgrep scan --quiet --config p/owasp-top-ten --config p/python --config p/flask \
+semgrep scan --quiet --no-git-ignore --config p/owasp-top-ten --config p/python --config p/flask \
   --json --output "$OUT/semgrep.json" "$APP" >/dev/null 2>&1
 python3 - "$OUT/semgrep.json" <<'PY'
 import json, sys, collections

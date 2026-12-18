@@ -30,7 +30,19 @@ RUN case "${TARGETARCH:-amd64}" in arm64) GL_ARCH=arm64 ;; *) GL_ARCH=x64 ;; esa
 # Coding agent CLI (swap for your agent of choice)
 RUN npm install -g @anthropic-ai/claude-code promptfoo
 
-# Run as an unprivileged user who can still pip install into the labs venv
-RUN useradd -m student && chown -R student /opt/labs-venv
+# Run as an unprivileged user who can still pip install into the labs venv.
+# Claude Code's sign-in and promptfoo's account and results live under /home/student/.state;
+# run-sandbox.sh mounts a Docker volume there, so they survive even though each container is
+# thrown away when you exit.
+ENV CLAUDE_CONFIG_DIR=/home/student/.state/claude PROMPTFOO_CONFIG_DIR=/home/student/.state/promptfoo
+RUN useradd -m student && chown -R student /opt/labs-venv \
+    && mkdir -p /home/student/.state/claude /home/student/.state/promptfoo \
+    && chown -R student /home/student/.state
 USER student
+# Git identity for lab commits, and trust the mounted repo (its files belong to your user on the
+# host, which git would otherwise reject as "dubious ownership").
+RUN git config --global user.name "Lab Student" \
+    && git config --global user.email "student@vibe-labs.invalid" \
+    && git config --global init.defaultBranch main \
+    && git config --global --add safe.directory '*'
 WORKDIR /home/student/labs

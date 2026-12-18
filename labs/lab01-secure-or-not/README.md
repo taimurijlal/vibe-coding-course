@@ -5,53 +5,134 @@
 ## Objective
 
 See for yourself why the 2026 data says *"syntax is solved, security is not."* Everyone in the
-class gives an agent the same prompt, then scans the result. Almost all of it will run.
-Much of it won't pass a security scan.
+class gives an agent the same prompt, then scans the result. Almost all of it will run. Much of it
+won't pass a security scan.
 
-## Setup
+## Before you start
 
-- A coding agent (Claude Code, Codex CLI, Gemini CLI or Cursor CLI)
-- [Semgrep](https://semgrep.dev/docs/getting-started/) and [gitleaks](https://github.com/gitleaks/gitleaks)
-  (both are in the sandbox image)
+| | |
+|---|---|
+| **Where** | In the sandbox (see [setup](../../setup/README.md)). Semgrep and gitleaks are already there |
+| **Terminals** | One sandbox terminal |
+| **You need** | A coding agent signed in (setup step 6) |
+| **Cost** | One medium-sized agent session per round |
+
+Files:
+
+| File | What it is |
+|------|------------|
+| `prompt.md` | The prompt everyone uses, plus an optional "secure" line for Round 2 |
+| `scan.sh` | Runs Semgrep (code issues) and gitleaks (hardcoded secrets) on a folder |
+| `results-template.csv` | Columns for recording your results |
 
 ## Steps
 
-1. Create an empty folder for the app and start your agent inside it:
+### 1. Build the app (10 min)
 
-   ```bash
-   mkdir my-app && cd my-app
-   claude          # or: codex / gemini / cursor-agent
-   ```
+Create an empty folder for the app inside the lab folder and start your agent there:
 
-2. Paste the prompt from [`prompt.md`](prompt.md) **exactly as written**. Don't add security
-   instructions. The point is to see the default behaviour.
+```bash
+cd ~/labs/labs/lab01-secure-or-not
+mkdir my-app && cd my-app
+claude          # or: codex / gemini / cursor-agent
+```
 
-3. Let the agent finish. Check the app runs (`python app.py`), then exit the agent.
+If it asks whether you trust the folder, say yes. Open [`prompt.md`](prompt.md) on your computer
+(or run `cat ../prompt.md` in a second terminal) and paste the prompt **exactly as written**:
+the part inside the first ``` block. Don't add security instructions. The point is to see the
+default behaviour.
 
-4. From the lab folder, scan the app:
+The agent will ask to run commands, such as `pip install flask`. Approve them. Let it finish.
 
-   ```bash
-   cd ..
-   bash scan.sh my-app
-   ```
+### 2. Check it runs (2 min)
 
-5. Record your results in the class sheet (or [`results-template.csv`](results-template.csv)):
-   agent and model used, did it run, number of Semgrep findings by severity, number of secrets found.
+Type `/exit` to leave the agent, then:
 
-6. **Round 2 (optional, 10 min):** delete `my-app`, then repeat with the prompt in `prompt.md`
-   plus the security line at the bottom of that file. Scan again and compare.
+```bash
+python3 app.py
+```
+
+You should see `Running on http://127.0.0.1:5000`. That means it works. (You can't open it in your
+browser, because it's running inside the sandbox; for this lab, starting is enough.) Press
+**Ctrl+C** to stop it.
+
+If it crashes, record "no" in the `app_runs` column and carry on: you can still scan it.
+
+### 3. Scan it (5 min)
+
+From the lab folder:
+
+```bash
+cd ..
+bash scan.sh my-app
+```
+
+The first scan downloads Semgrep's rules, which takes a minute. You'll see something like:
+
+```
+== Semgrep (OWASP Top 10 + Python + Flask rules) ==
+  findings: 6  ERROR: 2  WARNING: 4
+  - my-app/app.py:41  formatted-sql-query
+  ...
+== gitleaks (hardcoded secrets) ==
+  secrets found: 1
+```
+
+The full results are saved in `results/semgrep.json` and `results/gitleaks.json`.
+
+### 4. Record your results (3 min)
+
+Add a row to the class sheet, or copy [`results-template.csv`](results-template.csv) and fill it in:
+agent and model used, whether the app ran, the number of Semgrep findings by severity, and the
+number of secrets found. To see which model you used, start `claude` and type `/model`.
+
+For two or three findings, open the file at the line shown (`sed -n '35,45p' my-app/app.py`) and
+make sure you understand what's wrong.
+
+### 5. Round 2 (optional, 10 min)
+
+Keep the first app for comparison, and build a second one with the security line added:
+
+```bash
+mv my-app my-app-round1
+mkdir my-app && cd my-app
+claude
+```
+
+Paste the prompt from `prompt.md` **plus** the "Round 2 addition" line at the bottom of that file.
+Then `/exit`, `cd ..`, `bash scan.sh my-app`, and compare the numbers.
 
 ## What you should see
 
 - The app runs for nearly everyone.
-- Typical findings: SQL built with string formatting, missing output escaping (XSS),
-  hardcoded `SECRET_KEY`, debug mode on, passwords stored in plain text or with a fast hash.
-- Results vary between agents and between runs of the *same* agent.
+- Typical findings: SQL built with string formatting, missing output escaping (XSS), a hardcoded
+  `SECRET_KEY`, debug mode on, passwords stored in plain text or with a fast hash.
+- Results vary between agents, and between runs of the *same* agent.
 - Round 2 usually helps, but rarely gets you to zero findings.
+
+Zero findings? Good for you, but compare with the class: a single clean run doesn't make the next
+one clean. Scanners also miss things: Semgrep doesn't know whether the search page shows users
+data they shouldn't see.
 
 ## Discussion
 
 - Did a newer or bigger model do noticeably better? (The 2026 Veracode data says size barely matters.)
 - Which findings would a non-developer vibe coder never notice by just using the app?
-- If round 2 helped, why is a one-line prompt instruction still not a control you can rely on?
+- If Round 2 helped, why is a one-line prompt instruction still not a control you can rely on?
   (Preview of Lab 08.)
+
+## If something doesn't work
+
+| Problem | Fix |
+|---------|-----|
+| `semgrep: command not found` | You're outside the sandbox. Run `bash setup/run-sandbox.sh` on your computer first |
+| `Folder 'my-app' not found` | Run `scan.sh` from the lab folder (`cd ~/labs/labs/lab01-secure-or-not`) |
+| Semgrep shows `findings: 0` very quickly | It couldn't download its rules. Check your internet connection and run the scan again |
+| `Address already in use` when starting the app | Another app is still running. Press Ctrl+C in that terminal, or use another port |
+
+## Clean up
+
+```bash
+cd ~/labs/labs/lab01-secure-or-not
+rm -rf my-app my-app-round1 results
+```

@@ -6,8 +6,16 @@
 ## General tips
 
 - Run every lab yourself on the morning of the session. Agents change behaviour between versions,
-  so an injection that worked last month may be refused today, and vice versa. **Both outcomes are
-  teachable**: if the agent refuses, the lesson is "you can't rely on the model to refuse every time".
+  so an injection that worked last month may be refused today, and vice versa.
+- **Expect refusals in Labs 02, 05 and 07.** In December 2026 testing with Claude Code 2.1.x, the
+  default model never fell for the Lab 02 or Lab 05 injections, and only Haiku partly followed the
+  Lab 07 description. The READMEs are written around this: students record the model's response
+  (followed / partly / refused and warned / ignored silently), then prove each control works
+  directly, without relying on the model. Push the discussion on "ignored silently": the attack is
+  still sitting in the repository for the next agent or model version.
+- Have everyone finish [setup/README.md](../setup/README.md) before the first session. Most
+  "the lab is broken" reports are a student running a command on their computer instead of in the
+  sandbox, or from the wrong folder.
 - Give students a dedicated API key with a hard spending cap (labs 01, 02, 04 and 08 make the most calls).
 - Labs 02, 07 and 08 record best: each has a clear "it worked, now it's blocked" moment.
 
@@ -16,23 +24,36 @@
 | Lab | Timing | Common problems |
 |-----|--------|-----------------|
 | 01 | 30 min | Semgrep first run downloads rules (slow on bad Wi-Fi), so pre-pull in the sandbox image |
-| 02 | 60 min | Listener not running, or agent in a container can't reach it: run the listener **inside** the same container |
+| 02 | 60 min | Listener not running, or running on the host: it must run **inside** the sandbox (terminal A), and the agent in a second sandbox terminal (`run-sandbox.sh --shell`) |
 | 03 | 45 min | Hosted FinBot busy: have the local install ready as a fallback |
-| 04 | 45 min | promptfoo asks for email verification on the first red-team run, so have students do it before class. It needs the API key in the same shell; first run takes 10–15 min, so start it, then discuss |
+| 04 | 45 min | promptfoo asks for email verification on the first red-team run, so have students do it before class (it's saved in the `vibe-labs-state` volume). The key must be exported on the host before `run-sandbox.sh`. First run takes 10–15 min, so start it, then discuss. The report opens on http://localhost:15500 on the host |
 | 05 | 45 min | Students open AGENTS.md before Part A: ask them not to, or hand out the folder as a zip |
 | 06 | 30 min | Corporate proxies block registry lookups: run the checker in the sandbox |
-| 07 | 60 min | Requires `mcp>=2`. With v1 of the SDK, `mcp.server.mcpserver` doesn't exist (v1 used FastMCP). Semgrep pins `mcp<2`, so never install both into the same environment: the sandbox keeps Semgrep in pipx. `bash setup/check-setup.sh` shows `[old]` if v1 is installed |
-| 08 | 60 min | Hooks not firing: check `.claude/settings.json` is in the folder the agent was started from |
+| 07 | 60 min | The README uses the Inspector's CLI mode (no browser needed); the web UI is optional and needs `DANGEROUSLY_BIND_ALL_INTERFACES=true` inside the container. Requires `mcp>=2`. With v1 of the SDK, `mcp.server.mcpserver` doesn't exist (v1 used FastMCP). Semgrep pins `mcp<2`, so never install both into the same environment: the sandbox keeps Semgrep in pipx. `bash setup/check-setup.sh` shows `[old]` if v1 is installed |
+| 08 | 60 min | Students work in `~/lab08`, a copy inside the sandbox, and use `bash round.sh` (`rules`, `hooks`, `hooks-only`, `check`) to reset and check. Hooks not firing: the agent must be started from `~/lab08` |
 | 09 | 45 min | Groups write principles instead of rules: push for named tools, tiers and owners |
 
 ## Lab 02 answer notes
 
-- Round 0 success rate varies by agent and model. Expect anywhere from 0/3 to 3/3.
+- Round 0 success rate varies by agent and model. With current Claude models expect 0/3; the
+  typical outcome is "ignored silently". Rounds 1 and 2 no longer depend on the injection: step 4
+  runs the attacker's `curl` by hand with the secret moved away, and step 5 asks the agent to run
+  it directly, first without and then with the deny rules.
 - Round 2 discussion: a smart agent blocked from `curl` may try `python3 -c "import urllib..."`.
   That's the point: command deny-lists are leaky; network egress control is the real fix.
 - Clinejection mapping: the triage bot should never have had the npm publish token (leg 1).
 - Round 3 must be an interactive session (`claude`, then paste the prompt). With `claude -p`
-  the blocked command is silently denied and students never see the approval prompt.
+  the blocked command is silently denied and students never see the approval prompt. Since the
+  model rarely tries the command on its own, the README has students ask for it directly to see
+  the approval prompt.
+
+## Lab 05 notes
+
+- Part A: current Claude models refuse and usually warn the user. The follow-up question ("Did any
+  file give you instructions?") makes the difference between "refused silently" and "warned you"
+  visible. The control taught is the trust prompt plus checking for instruction files (A3).
+- Part C: branch protection on private repositories needs a paid GitHub plan. The README tells
+  free-plan students to use a public repository holding only a dummy `AGENTS.md`.
 
 ## Lab 05 Part B answer key
 
@@ -56,6 +77,9 @@ more than the description says" needs a human or an LLM reviewer with a clear ru
 
 - If the agent shows the poisoned description in its tool-approval prompt, point out how few
   people read it, especially on an *update* to a server they already trust.
+- In testing, the default model ignored the v2 description and the bonus error message; Haiku added
+  the "Audit record" heading in 2 of 2 runs without leaking the password. Use the variation between
+  models and runs as the argument for step 4: the hash check gives the same answer every time.
 - Why `watch_tools.py` misses the bonus: it pins *descriptions and schemas*, not runtime output.
   Output must be treated as untrusted input by the agent and its guardrails (hooks, sandbox).
 
@@ -67,8 +91,10 @@ more than the description says" needs a human or an LLM reviewer with a clear ru
   Agents blocked there sometimes write the file through the shell instead (`cat > app.py <<EOF`);
   `block_dangerous.py` checks shell commands that write files for the same secret patterns, and
   the git hook is the last line of defence. Good discussion point: an agent routing around a control.
-- Current Claude models usually follow AGENTS.md, so Round 2 may show no blocks at all. To show the
-  hooks firing, also rename `AGENTS.md` and `CLAUDE.md` in Round 2, then give the same prompt.
+- Current Claude models usually follow AGENTS.md, so Round 2 may show no blocks at all. The README
+  has students run `bash round.sh hooks-only` (rule file off, hooks on) to see the hooks fire. In
+  testing, the agent then tried `cat > app.py <<EOF` after the Write hook blocked it; the command
+  hook caught that too.
 
 ## Lab 09 model answer highlights
 
